@@ -163,7 +163,7 @@ class Matrix
         return res;
     }
     
-    T Determinant() const requires std::floating_point<T>
+    T Determinant() const
     {
         assert(this->rows == this->cols && "the matrix sizes must be n x n");
         if (rows == 1 && cols == 1)
@@ -185,7 +185,7 @@ class Matrix
 
     T Minor(int i, int j, const Matrix<T> &mat) const
     {
-        assert(mat.getRow() == mat.getCols() && i < mat.getRow() && j < mat.getCols() && "the matrix must be square and its indexs not to be outside boundiaries and must be in rows and cols range");
+        assert(mat.getRow() == mat.getCols() && i < mat.getRow() && j < mat.getCols() && i >= 0 && j >= 0 && "the matrix must be square and its indexs not to be outside boundiaries and must be in rows and cols range");
         Matrix<T> minormat(mat.getRow() - 1, mat.getCols() - 1);
         int k = 0;
         int g = 0;
@@ -217,7 +217,7 @@ class Matrix
         {
             for (int j = 0; j < this->cols; j++)
             {
-                cofactor.at()[i][j] = static_cast<T>(std::pow(-1, i + j)) * Minor(i, j, *this);
+                cofactor.at()[i][j] = (((i+j) % 2==0) ? T{1} : T{-1}) * Minor(i, j, *this);
             }
         }
         return cofactor;
@@ -237,15 +237,14 @@ class Matrix
     {
 
         T det = this->Determinant();
-        assert(det != 0 && "Matrix is not invertible (determinant is 0)!");
+        assert(std::abs(det) > static_cast<T>(1e-9) && "Matrix is not invertible (determinant is 0)!");
         T invdet = static_cast<T>(1.0 / det);
         Matrix<T> temp = this->CofactorMat();
         temp = temp.Transpose();
         temp = temp * invdet;
         return temp;
     }
-    
-    
+
     Matrix<T> Identity(int order) const{
         Matrix<T> temp (order,order);
         for (int i = 0; i < order; i++){
@@ -258,7 +257,7 @@ class Matrix
         assert(this->rows == this->cols && "the matrix must be square to be eigenvalue!");
         Matrix<T> temp(this->rows,this->rows);
         temp = temp + (*this - (Identity(rows) * eigenval));
-        if (temp.Determinant() == 0){
+        if (std::abs(temp.Determinant()) < static_cast<T>(1e-9)){
             return true;
         }
         else{
@@ -267,23 +266,30 @@ class Matrix
         
     }
     bool isNullMat() const{
-        bool test=true;
         for(int i = 0; i < this->rows; i++){
             for(int j = 0; j < this->cols; j++){
-                if (this->at()[i][j] != T{0}){
-                    test=false;
-                    break;
+                if constexpr(std::floating_point<T>){
+
+                
+                if (std::abs(this->at()[i][j]) > static_cast<T>(1e-9)){
+                    return false;
+                }
+                else{
+                    if (this->at()[i][j] != T{0}){
+                        return false;
+                    }
                 }
             }
         }
-        return test;
+        }
+        return true;
         
     }
 
     bool isEigenVec(const Matrix<T>& vectoreigen ,T eigenval) const{
         assert(vectoreigen.getCols() == 1 && isEigenValue(eigenval) && this->getRow() == vectoreigen.getRow() && "it must be vector and true eigenvalue to be eigenvector!");
         Matrix<T> temp (this->getRow(),this->cols);
-        temp = temp + ((*this - (Identity(rows) * eigenval)) * vectoreigen);
+        temp = ((*this - (Identity(rows) * eigenval)) * vectoreigen);
         if (temp.isNullMat() == true){
             return true;
         }
@@ -308,10 +314,9 @@ class Matrix
     bool isInverse(const Matrix<T>& Inv) const{
         assert(this->rows == this->cols && Inv.getRow()==Inv.getCols() && "the matrix must be square and the inverse must be square too!");
         Matrix<T> temp(this->rows,this->cols);
-        temp = temp + (*this * Inv);
+        temp = (*this * Inv);
         Matrix<T> temp2 (this->rows,this->cols);
-        temp2 = temp2 + (Inv*(*this));
-        
+        temp2 = (Inv * (*this));
         if (temp.isIdentity() == true && temp2.isIdentity() == true){
             return true;
         }
