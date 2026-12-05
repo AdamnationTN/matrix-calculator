@@ -5,6 +5,8 @@ _this is a first C++ project that i made for the learning purposes so you might 
 ---
 if you wanna clone this project type in the terminal
 ``git clone https://github.com/AdamnationTN/matrix-calculator.git``
+and don't forget to install submodule imgui (Library)
+``git submodule -update --recursive``
 
 ## What features are implemented:
 - ***2x2 and 3x3 Matrix support***
