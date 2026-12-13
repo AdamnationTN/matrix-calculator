@@ -25,7 +25,9 @@ class Matrix
         assert(rows > 0 && cols > 0 && "The matrix dimenstions must not to be negative or null");
         matrix.resize(rows, std::vector<T>(cols, T{}));
     }
-    
+    void resize(int r, int c){
+        matrix.resize(r,std::vector<T>(c,T{}));
+    }
     
     // Getting rows
     int getRow() const { return this->rows; }
@@ -233,13 +235,12 @@ class Matrix
         return temp;
     }
     
-    Matrix<T> Inverse() const requires std::floating_point<T>
+    Matrix<double> Inverse() const 
     {
-
-        T det = this->Determinant();
+        double det = this->Determinant();
         assert(std::abs(det) > static_cast<T>(1e-9) && "Matrix is not invertible (determinant is 0)!");
-        T invdet = static_cast<T>(1.0 / det);
-        Matrix<T> temp = this->CofactorMat();
+        double invdet = static_cast<T>(1.0 / det);
+        Matrix<double> temp = this->CofactorMat();
         temp = temp.Transpose();
         temp = temp * invdet;
         return temp;
