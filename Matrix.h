@@ -15,8 +15,8 @@ requires std::is_arithmetic_v<T>
 class Matrix
 {
     private:
-    int rows;
-    int cols;
+    size_t rows;
+    size_t cols;
     std::vector<std::vector<T>> matrix;
     
     public:
@@ -25,8 +25,13 @@ class Matrix
         assert(rows > 0 && cols > 0 && "The matrix dimenstions must not to be negative or null");
         matrix.resize(rows, std::vector<T>(cols, T{}));
     }
-    void resize(int r, int c){
-        matrix.resize(r,std::vector<T>(c,T{}));
+    void resize(size_t r, size_t c){
+        rows = r;
+        cols = c;
+        matrix.resize(rows);
+        for (int i = 0; i < rows ;i++){
+            matrix[i].resize(cols,T{0});
+        }
     }
     
     // Getting rows

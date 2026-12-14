@@ -7,9 +7,9 @@
 #include "imgui/backends/imgui_impl_glfw.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
-const int WIDTH = 1920;
+const int WIDTH = 1600;
 
-const int HEIGHT = 1080;
+const int HEIGHT = 900;
 
 
 static void glfw_error_callback(int error, const char* desc){
@@ -64,11 +64,7 @@ int main()
         ImGui::NewFrame();
         ImGui::SetNextWindowPos(ImVec2(0,0));
         ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
-
-
-
         ImGui::Begin("Matrix Calculator",&showCloseButton,ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove);
-        
         ImGui::SeparatorText("MatA");
         if (ImGui::Button("2x2A")){
             Row = 2;
@@ -127,24 +123,22 @@ int main()
     }
         // Replace your table block with this:
         std::string tableIDB = "MatB_"+std::to_string(rowb)+"x"+std::to_string(colb);
-        if (ImGui::BeginTable(tableIDB.c_str(), col, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
+        if (ImGui::BeginTable(tableIDB.c_str(), colb, ImGuiTableFlags_Borders | ImGuiTableFlags_SizingFixedFit)) {
             for (int r = 0; r < rowb; r++) {
             ImGui::TableNextRow();
             for (int c = 0; c < colb; c++) {
                 ImGui::TableSetColumnIndex(c);
                 ImGui::PushID(r * colb + c);
                 ImGui::SetNextItemWidth(150.0f);
-
                 // Edits double directly in matA (change matA(r, c) to matA[r][c] if your class uses brackets)
                 double step = 0.1;
                 ImGui::InputScalar("##b", ImGuiDataType_Double, &matB[r][c], &step, nullptr, "%.2f");
-            
                 ImGui::PopID();
         }
     }
     ImGui::EndTable();
     }       
-        
+       
         ImGui::End();
 
         ImGui::Render();
