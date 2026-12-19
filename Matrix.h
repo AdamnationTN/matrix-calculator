@@ -94,7 +94,10 @@ class Matrix
     // Matrix Addition
     Matrix<T> operator+(const Matrix &rightOp) const
     {
-        assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow());
+        //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow());
+        if (rightOp.getCols() !=  this->getCols() || rightOp.getRow() != this->getRow()){
+            throw std::invalid_argument("The Dimenstions of both matrices operands must be equal!");
+        }
         Matrix<T> temp(rows, cols);
         for (int i = 0; i < rows; i++)
         {
@@ -109,7 +112,10 @@ class Matrix
     // Subtraction
     Matrix<T> operator-(const Matrix &rightOp) const
     {
-        assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow() && "the row and cols must be equal to both matrices!");
+        //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow() && "the row and cols must be equal to both matrices!");
+        if (rightOp.getCols() != this->getCols() || rightOp.getRow() != this->getCols()){
+            throw std::invalid_argument("the rows and columns dimenstions must be equal to both matrices!");
+        }
         Matrix<T> temp(this->rows, rightOp.getCols());
         for (int i = 0; i < rows; i++)
         {
@@ -126,7 +132,10 @@ class Matrix
     {
         //int l = 0,r = 0;
         T sum{};
-        assert(this->cols == rightOp.getRow() && "the cols of left hand must be equal to the right hand rows!");
+        //assert(this->cols == rightOp.getRow() && "the cols of left hand must be equal to the right hand rows!");
+        if (this->cols != rightOp.getRow()){
+            throw std::invalid_argument("the columns of left left operand must be equal to the right rows!");
+        };
         Matrix<T> temp(this->getRow(), rightOp.getCols());
         for (int i = 0; i < this->rows; i++)
         {
@@ -172,7 +181,10 @@ class Matrix
     
     T Determinant() const
     {
-        assert(this->rows == this->cols && "the matrix sizes must be n x n");
+        //assert(this->rows == this->cols && "the matrix sizes must be n x n");
+        if (this->rows != this->cols){
+            throw std::invalid_argument("The Matrix Must Be Square!");
+        }
         if (rows == 1 && cols == 1)
         {
             return matrix[0][0];
@@ -260,7 +272,10 @@ class Matrix
     }
     
     bool isEigenValue(T eigenval) const {
-        assert(this->rows == this->cols && "the matrix must be square to be eigenvalue!");
+        //assert(this->rows == this->cols && "the matrix must be square to be eigenvalue!");
+        if (this->rows != this->cols){
+            throw std::invalid_argument("The Matrix Must be Square!");
+        }
         Matrix<T> temp(this->rows,this->rows);
         temp = temp + (*this - (Identity(rows) * eigenval));
         if (std::abs(temp.Determinant()) < static_cast<T>(1e-9)){

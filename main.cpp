@@ -7,9 +7,20 @@
 #include "imgui/backends/imgui_impl_glfw.h"
 #include <GLFW/glfw3.h>
 #include <stdio.h>
+#include <bitset>
 const int WIDTH = 1600;
 
 const int HEIGHT = 900;
+
+constexpr enum class MatrixErrors{
+    DIMENSTION_ERROR = 0,
+    MULTIPLICATION_DIMENSTIONS = 1,
+    SINGULAR = 2,
+    
+    COUNT
+};
+
+
 
 static void glfw_error_callback(int error, const char *desc)
 {
@@ -18,6 +29,7 @@ static void glfw_error_callback(int error, const char *desc)
 
 int main()
 {
+    static std::bitset<static_cast<size_t>(MatrixErrors::COUNT)> flags;
     glfwSetErrorCallback(glfw_error_callback);
     if (!glfwInit())
     {
@@ -188,20 +200,37 @@ int main()
         }
         
         if (ImGui::Button("A+B")){
-            matRes = matA+matB;
+            try {
+                matRes = matA + matB;
+            }
+            catch(const std::exception& e){
+                std::cerr << "Error: " << e.what();
+            }
             rowRes = Row;
             colRes = col;
            
         }
         ImGui::SameLine();
         if (ImGui::Button("A*B")){
-            matRes = matA*matB;
+            
+            try{
+            matRes = matA * matB;
+            }
+            catch(const std::exception& e){
+                std::cerr << "Error: " << e.what();
+            }
             rowRes = Row;
             colRes = col;
         }
         ImGui::SameLine();
         if (ImGui::Button("A-B")){
-            matRes = matA-matB;
+            try{
+                matRes = matA-matB;
+            }
+            catch(const std::exception& e){
+                std::cerr << "Error: " << e.what();
+                std::terminate();
+            }
             rowRes = Row;
             colRes = col;
         }
