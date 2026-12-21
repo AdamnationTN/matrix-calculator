@@ -8,6 +8,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <concepts>
+#include "precision.h"
 template <typename T>
 
 requires std::is_arithmetic_v<T>
@@ -95,7 +96,7 @@ class Matrix
     Matrix<T> operator+(const Matrix &rightOp) const
     {
         //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow());
-        if (rightOp.getCols() !=  this->getCols() || rightOp.getRow() != this->getRow()){
+        if (rightOp.getCols() !=  this->getCols() && rightOp.getRow() != this->getRow()){
             throw std::invalid_argument("The Dimenstions of both matrices operands must be equal!");
         }
         Matrix<T> temp(rows, cols);
@@ -134,7 +135,7 @@ class Matrix
         T sum{};
         //assert(this->cols == rightOp.getRow() && "the cols of left hand must be equal to the right hand rows!");
         if (this->cols != rightOp.getRow()){
-            throw std::invalid_argument("the columns of left left operand must be equal to the right rows!");
+            throw std::invalid_argument("the columns of left operand must be equal to the right rows!");
         };
         Matrix<T> temp(this->getRow(), rightOp.getCols());
         for (int i = 0; i < this->rows; i++)
@@ -255,7 +256,12 @@ class Matrix
     Matrix<double> Inverse() const 
     {
         double det = this->Determinant();
-        assert(std::abs(det) > static_cast<T>(1e-9) && "Matrix is not invertible (determinant is 0)!");
+        if (isZero(det)){
+            throw std::invalid_argument("the det must be != 0 to be invertible!");
+        }
+        
+
+        //assert(isZero(det) && "Matrix is not invertible (determinant is 0)!");
         double invdet = static_cast<T>(1.0 / det);
         Matrix<double> temp = this->CofactorMat();
         temp = temp.Transpose();
@@ -291,18 +297,12 @@ class Matrix
             for(int j = 0; j < this->cols; j++){
                 if constexpr(std::floating_point<T>){
 
-                
-                if (std::abs(this->at()[i][j]) > static_cast<T>(1e-9)){
-                    return false;
-                }
-                else{
-                    if (this->at()[i][j] != T{0}){
+                    if (!isZero(this->at()[i][j])){
                         return false;
                     }
                 }
+                }
             }
-        }
-        }
         return true;
         
     }

@@ -8,11 +8,15 @@
 #include <GLFW/glfw3.h>
 #include <stdio.h>
 #include <bitset>
+#include "precision.h"
 const int WIDTH = 1600;
 
 const int HEIGHT = 900;
 
-constexpr enum class MatrixErrors{
+
+
+
+enum class MatrixErrors{
     DIMENSTION_ERROR = 0,
     MULTIPLICATION_DIMENSTIONS = 1,
     SINGULAR = 2,
@@ -77,7 +81,7 @@ int main()
     static double detB = 0;
     while (!glfwWindowShouldClose(window))
     {
-        glfwPollEvents();
+        glfwWaitEventsTimeout(0.25);
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
@@ -120,6 +124,17 @@ int main()
         ImGui::SameLine();
         if (ImGui::Button("det(A)")){
             detA = matA.Determinant();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Inv(A)")){
+            try{
+            matRes = matA.Inverse();
+            }
+            catch(const std::exception& e){
+                std::cerr << "Error: " << e.what() << '\n';
+            }
+            rowRes = matRes.getRow();
+            colRes = matRes.getCols();
         }
         ImGui::Text("det(A) = %lf",detA);
         
@@ -177,6 +192,15 @@ int main()
         if (ImGui::Button("det(B)")){
             detB = matB.Determinant();
         }
+        ImGui::SameLine();
+        if (ImGui::Button("Inv(B)")){
+            try{matRes = matB.Inverse();}
+            catch(const std::exception& e){
+                std::cerr << "Error: " << e.what() << '\n';
+            }
+            rowRes = matRes.getRow();
+            colRes = matRes.getCols();
+        }
         ImGui::Text("det(B) = %lf",detB);
         // Replace your table block with this
         std::string tableIDB = "MatB_" + std::to_string(rowb) + "x" + std::to_string(colb);
@@ -204,7 +228,7 @@ int main()
                 matRes = matA + matB;
             }
             catch(const std::exception& e){
-                std::cerr << "Error: " << e.what();
+                std::cerr << "Error: " << e.what() << '\n';
             }
             rowRes = Row;
             colRes = col;
@@ -214,13 +238,13 @@ int main()
         if (ImGui::Button("A*B")){
             
             try{
-            matRes = matA * matB;
+                matRes = matA * matB;
             }
             catch(const std::exception& e){
-                std::cerr << "Error: " << e.what();
+                std::cerr << "Error: " << e.what() << '\n';
             }
-            rowRes = Row;
-            colRes = col;
+            rowRes = matA.getRow();
+            colRes = matB.getCols();
         }
         ImGui::SameLine();
         if (ImGui::Button("A-B")){
@@ -228,14 +252,13 @@ int main()
                 matRes = matA-matB;
             }
             catch(const std::exception& e){
-                std::cerr << "Error: " << e.what();
-                std::terminate();
+                std::cerr << "Error: " << e.what() << '\n';
             }
             rowRes = Row;
             colRes = col;
         }
         std::string tableIDRes = "MatRes_" + std::to_string(rowRes) + "x" + std::to_string(colRes);
-        if (ImGui::BeginTable(tableIDRes.c_str(), colb,ImGuiTableFlags_SizingFixedFit))
+        if (ImGui::BeginTable(tableIDRes.c_str(), colRes,ImGuiTableFlags_SizingFixedFit))
         {
                 for (int r = 0; r < rowRes; r++)
                 {
