@@ -19,8 +19,7 @@ const int HEIGHT = 900;
 enum class MatrixErrors{
     DIMENSTION_ERROR = 0,
     MULTIPLICATION_DIMENSTIONS = 1,
-    SINGULAR = 2,
-    
+    SINGULAR = 2,    
     COUNT
 };
 
@@ -31,9 +30,18 @@ static void glfw_error_callback(int error, const char *desc)
     fprintf(stderr, "GLFW Error %d: %s\n", error, desc);
 }
 
+constexpr size_t ToIndex(MatrixErrors err){
+    return static_cast<size_t>(err);
+}
+
 int main()
 {
     static std::bitset<static_cast<size_t>(MatrixErrors::COUNT)> flags;
+    auto setOnlyError = [&](MatrixErrors err) {
+        flags.reset();
+        flags.set(ToIndex(err));
+    };
+
     glfwSetErrorCallback(glfw_error_callback);
     if (!glfwInit())
     {
@@ -57,7 +65,7 @@ int main()
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui::StyleColorsClassic();
     ImFont *font = io.Fonts->AddFontFromFileTTF("imgui/misc/fonts/ProggyClean.ttf", 15.0f);
-
+    
     if (font == nullptr)
     {
         std::cerr << "failed to load ttf font ,back to the default";
@@ -72,13 +80,14 @@ int main()
     static int Row = 3, col = 3;
     static int rowb = 2, colb = 2;
     static int rowRes = 2, colRes = 2;
-
+    
     // Matrices ready for operations    
     static Matrix<double> matA(Row, col);
     static Matrix<double> matB(rowb, colb);
     static Matrix<double> matRes(rowRes,colRes);
     static double detA = 0;
     static double detB = 0;
+    ImVec4 red_error_flag_color = ImVec4(1.0f,0.3f,0.3f,1.0f);
     while (!glfwWindowShouldClose(window))
     {
         glfwWaitEventsTimeout(0.25);
@@ -94,15 +103,15 @@ int main()
             if (ImGui::BeginMenu("File")){
                 ImGui::MenuItem("New",NULL);
                 ImGui::EndMenu();
-            }
-
-            ImGui::EndMenuBar();
+                }
+                
+                ImGui::EndMenuBar();
         }
         */
-        //Mat A
-        ImGui::SeparatorText("MatA");
-        if (ImGui::Button("2x2A"))
-        {
+       //Mat A
+       ImGui::SeparatorText("MatA");
+       if (ImGui::Button("2x2A"))
+       {
             Row = 2;
             col = 2;
             matA.resize(2, 2);
@@ -128,13 +137,13 @@ int main()
         ImGui::SameLine();
         if (ImGui::Button("Inv(A)")){
             try{
-            matRes = matA.Inverse();
+                matRes = matA.Inverse();
+                rowRes = matRes.getRow();
+                colRes = matRes.getCols();
             }
             catch(const std::exception& e){
-                std::cerr << "Error: " << e.what() << '\n';
+                setOnlyError(MatrixErrors::SINGULAR);
             }
-            rowRes = matRes.getRow();
-            colRes = matRes.getCols();
         }
         ImGui::Text("det(A) = %lf",detA);
         
@@ -153,7 +162,7 @@ int main()
                     ImGui::TableSetColumnIndex(c);
                     ImGui::PushID(r * col + c);
                     ImGui::SetNextItemWidth(150.0f);
-
+                    
                     
                     double step = 0.1;
                     //getting input from user
@@ -194,12 +203,14 @@ int main()
         }
         ImGui::SameLine();
         if (ImGui::Button("Inv(B)")){
-            try{matRes = matB.Inverse();}
-            catch(const std::exception& e){
-                std::cerr << "Error: " << e.what() << '\n';
+            try{matRes = matB.Inverse();
+                rowRes = matRes.getRow();
+                colRes = matRes.getCols();
+            
             }
-            rowRes = matRes.getRow();
-            colRes = matRes.getCols();
+            catch(const std::exception& e){
+                setOnlyError(MatrixErrors::SINGULAR);
+            }
         }
         ImGui::Text("det(B) = %lf",detB);
         // Replace your table block with this
@@ -226,37 +237,41 @@ int main()
         if (ImGui::Button("A+B")){
             try {
                 matRes = matA + matB;
+                rowRes = Row;
+                colRes = col;
             }
             catch(const std::exception& e){
-                std::cerr << "Error: " << e.what() << '\n';
+                setOnlyError(MatrixErrors::DIMENSTION_ERROR);
             }
-            rowRes = Row;
-            colRes = col;
-           
+                       
         }
         ImGui::SameLine();
         if (ImGui::Button("A*B")){
             
             try{
                 matRes = matA * matB;
+                rowRes = matA.getRow();
+                colRes = matB.getCols();
             }
             catch(const std::exception& e){
-                std::cerr << "Error: " << e.what() << '\n';
+                setOnlyError(MatrixErrors::MULTIPLICATION_DIMENSTIONS);
             }
-            rowRes = matA.getRow();
-            colRes = matB.getCols();
         }
         ImGui::SameLine();
         if (ImGui::Button("A-B")){
             try{
                 matRes = matA-matB;
+                rowRes = Row;
+                colRes = col;
             }
             catch(const std::exception& e){
-                std::cerr << "Error: " << e.what() << '\n';
+                setOnlyError(MatrixErrors::DIMENSTION_ERROR);
             }
-            rowRes = Row;
-            colRes = col;
         }
+        if (flags.test(0)) ImGui::TextColored(red_error_flag_color,"Error : Size Mismatch!");
+        if (flags.test(1)) ImGui::TextColored(red_error_flag_color,"Error : Bad Product Size!");
+        if (flags.test(2)) ImGui::TextColored(red_error_flag_color,"Error : Matrix is Singular");
+        
         std::string tableIDRes = "MatRes_" + std::to_string(rowRes) + "x" + std::to_string(colRes);
         if (ImGui::BeginTable(tableIDRes.c_str(), colRes,ImGuiTableFlags_SizingFixedFit))
         {
