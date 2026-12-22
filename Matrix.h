@@ -8,6 +8,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <concepts>
+#include "precision.h"
 template <typename T>
 
 requires std::is_arithmetic_v<T>
@@ -94,7 +95,10 @@ class Matrix
     // Matrix Addition
     Matrix<T> operator+(const Matrix &rightOp) const
     {
-        assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow());
+        //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow());
+        if (rightOp.getCols() !=  this->getCols() && rightOp.getRow() != this->getRow()){
+            throw std::invalid_argument("The Dimenstions of both matrices operands must be equal!");
+        }
         Matrix<T> temp(rows, cols);
         for (int i = 0; i < rows; i++)
         {
@@ -109,7 +113,10 @@ class Matrix
     // Subtraction
     Matrix<T> operator-(const Matrix &rightOp) const
     {
-        assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow() && "the row and cols must be equal to both matrices!");
+        //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow() && "the row and cols must be equal to both matrices!");
+        if (rightOp.getCols() != this->getCols() || rightOp.getRow() != this->getCols()){
+            throw std::invalid_argument("the rows and columns dimenstions must be equal to both matrices!");
+        }
         Matrix<T> temp(this->rows, rightOp.getCols());
         for (int i = 0; i < rows; i++)
         {
@@ -126,7 +133,10 @@ class Matrix
     {
         //int l = 0,r = 0;
         T sum{};
-        assert(this->cols == rightOp.getRow() && "the cols of left hand must be equal to the right hand rows!");
+        //assert(this->cols == rightOp.getRow() && "the cols of left hand must be equal to the right hand rows!");
+        if (this->cols != rightOp.getRow()){
+            throw std::invalid_argument("the columns of left operand must be equal to the right rows!");
+        };
         Matrix<T> temp(this->getRow(), rightOp.getCols());
         for (int i = 0; i < this->rows; i++)
         {
@@ -172,7 +182,10 @@ class Matrix
     
     T Determinant() const
     {
-        assert(this->rows == this->cols && "the matrix sizes must be n x n");
+        //assert(this->rows == this->cols && "the matrix sizes must be n x n");
+        if (this->rows != this->cols){
+            throw std::invalid_argument("The Matrix Must Be Square!");
+        }
         if (rows == 1 && cols == 1)
         {
             return matrix[0][0];
@@ -243,7 +256,12 @@ class Matrix
     Matrix<double> Inverse() const 
     {
         double det = this->Determinant();
-        assert(std::abs(det) > static_cast<T>(1e-9) && "Matrix is not invertible (determinant is 0)!");
+        if (isZero(det)){
+            throw std::invalid_argument("the det must be != 0 to be invertible!");
+        }
+        
+
+        //assert(isZero(det) && "Matrix is not invertible (determinant is 0)!");
         double invdet = static_cast<T>(1.0 / det);
         Matrix<double> temp = this->CofactorMat();
         temp = temp.Transpose();
@@ -260,7 +278,10 @@ class Matrix
     }
     
     bool isEigenValue(T eigenval) const {
-        assert(this->rows == this->cols && "the matrix must be square to be eigenvalue!");
+        //assert(this->rows == this->cols && "the matrix must be square to be eigenvalue!");
+        if (this->rows != this->cols){
+            throw std::invalid_argument("The Matrix Must be Square!");
+        }
         Matrix<T> temp(this->rows,this->rows);
         temp = temp + (*this - (Identity(rows) * eigenval));
         if (std::abs(temp.Determinant()) < static_cast<T>(1e-9)){
@@ -276,18 +297,12 @@ class Matrix
             for(int j = 0; j < this->cols; j++){
                 if constexpr(std::floating_point<T>){
 
-                
-                if (std::abs(this->at()[i][j]) > static_cast<T>(1e-9)){
-                    return false;
-                }
-                else{
-                    if (this->at()[i][j] != T{0}){
+                    if (!isZero(this->at()[i][j])){
                         return false;
                     }
                 }
+                }
             }
-        }
-        }
         return true;
         
     }
