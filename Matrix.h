@@ -22,6 +22,7 @@ class Matrix
     
     public:
     // Initializing the Matrix object
+
     Matrix(int x, int y){
         //assert(rows > 0 && cols > 0 && "The matrix dimenstions must not to be negative or null");
         if (x <= 0 || y <= 0){
@@ -29,6 +30,7 @@ class Matrix
         }
         rows = static_cast<size_t>(x);
         cols = static_cast<size_t>(y);
+
         matrix.resize(rows, std::vector<T>(cols, T{}));
     }
     void resize(size_t r, size_t c){
@@ -119,7 +121,10 @@ class Matrix
     Matrix<T> operator-(const Matrix &rightOp) const
     {
         //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow() && "the row and cols must be equal to both matrices!");
+
         if (rightOp.getCols() != this->getCols() || rightOp.getRow() != this->getRow()){
+
+
             throw std::out_of_range("the rows and columns dimenstions must be equal to both matrices!");
         }
         Matrix<T> temp(this->rows, rightOp.getCols());
@@ -215,6 +220,7 @@ class Matrix
             throw std::out_of_range("Invalid Submatrix for Minor (0x0)!");
         }
         Matrix<T> minormat(mat.getRow() - 1, mat.getCols() - 1);
+
         size_t k = 0;
         size_t g = 0;
         for (size_t x = 0; x < mat.getRow(); x++)
@@ -306,6 +312,7 @@ class Matrix
         Matrix<T> temp(this->rows,this->rows);
         temp = temp + (*this - (Identity(rows) * eigenval));
         if constexpr (std::floating_point<T>){
+
             if (isZero(temp.Determinant())){
 
             return true;
@@ -316,7 +323,9 @@ class Matrix
         }
         
         else{
+
             if (temp.Determinant() == T{0}){
+
                 return true;
             }
             else{
