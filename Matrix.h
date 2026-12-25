@@ -23,7 +23,10 @@ class Matrix
     public:
     // Initializing the Matrix object
     Matrix(int x, int y) : rows(x), cols(y) {
-        assert(rows > 0 && cols > 0 && "The matrix dimenstions must not to be negative or null");
+        //assert(rows > 0 && cols > 0 && "The matrix dimenstions must not to be negative or null");
+        if (rows <= 0 && cols <= 0){
+            throw std::out_of_range("Invalid Dimentions for creating a Matrix!");
+        }
         matrix.resize(rows, std::vector<T>(cols, T{}));
     }
     void resize(size_t r, size_t c){
@@ -62,8 +65,8 @@ class Matrix
     }*/
    //overloaded operator<< for printing a matrix
    friend std::ostream& operator<< (std::ostream& out,const Matrix<T>& mat){
-       for(int i = 0; i < mat.getRow(); i++){
-           for(int j = 0; j < mat.getCols(); j++){
+       for(size_t i = 0; i < mat.getRow(); i++){
+           for(size_t j = 0; j < mat.getCols(); j++){
                out << mat.at()[i][j] << ' ';
             }
             out << '\n';
@@ -71,8 +74,8 @@ class Matrix
         return out;
    };
    friend std::istream& operator>> (std::istream& in, Matrix<T>& mat){
-       for (int i = 0;i < mat.getRow() ;i++){
-           for (int j = 0; j < mat.getCols(); j++){
+       for (size_t i = 0;i < mat.getRow() ;i++){
+           for (size_t j = 0; j < mat.getCols(); j++){
                std::cout << "M[" << i+1 << "][" << j+1 << "] = ";
                in >> mat.at()[i][j];
             }
@@ -96,13 +99,13 @@ class Matrix
     Matrix<T> operator+(const Matrix &rightOp) const
     {
         //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow());
-        if (rightOp.getCols() !=  this->getCols() && rightOp.getRow() != this->getRow()){
-            throw std::invalid_argument("The Dimenstions of both matrices operands must be equal!");
+        if (rightOp.getCols() !=  this->getCols() || rightOp.getRow() != this->getRow()){
+            throw std::out_of_range("The Dimenstions of both matrices operands must be equal!");
         }
         Matrix<T> temp(rows, cols);
-        for (int i = 0; i < rows; i++)
+        for (size_t i = 0; i < rows; i++)
         {
-            for (int j = 0; j < cols; j++)
+            for (size_t j = 0; j < cols; j++)
             {
                 temp.matrix[i][j] = this->matrix[i][j] + rightOp.matrix[i][j];
             }
@@ -115,12 +118,12 @@ class Matrix
     {
         //assert(rightOp.getCols() == this->getCols() && rightOp.getRow() == this->getRow() && "the row and cols must be equal to both matrices!");
         if (rightOp.getCols() != this->getCols() || rightOp.getRow() != this->getCols()){
-            throw std::invalid_argument("the rows and columns dimenstions must be equal to both matrices!");
+            throw std::out_of_range("the rows and columns dimenstions must be equal to both matrices!");
         }
         Matrix<T> temp(this->rows, rightOp.getCols());
-        for (int i = 0; i < rows; i++)
+        for (size_t i = 0; i < rows; i++)
         {
-            for (int j = 0; j < cols; j++)
+            for (size_t j = 0; j < cols; j++)
             {
                 temp.at()[i][j] = this->matrix[i][j] - rightOp.matrix[i][j];
             }
@@ -135,14 +138,14 @@ class Matrix
         T sum{};
         //assert(this->cols == rightOp.getRow() && "the cols of left hand must be equal to the right hand rows!");
         if (this->cols != rightOp.getRow()){
-            throw std::invalid_argument("the columns of left operand must be equal to the right rows!");
+            throw std::out_of_range("the columns of left operand must be equal to the right rows!");
         };
         Matrix<T> temp(this->getRow(), rightOp.getCols());
-        for (int i = 0; i < this->rows; i++)
+        for (size_t i = 0; i < this->rows; i++)
         {
-            for (int j = 0; j < rightOp.getCols(); j++)
+            for (size_t j = 0; j < rightOp.getCols(); j++)
             { sum = 0;
-                for (int k = 0; k < this->cols; k++)
+                for (size_t k = 0; k < this->cols; k++)
                 {
                     sum += this->matrix[i][k] * rightOp.at()[k][j];
                 }
@@ -156,9 +159,9 @@ class Matrix
     Matrix<T> operator*(T scalar) const
     {
         Matrix<T> temp(this->rows, this->cols);
-        for (int i = 0; i < rows; i++)
+        for (size_t i = 0; i < rows; i++)
         {
-            for (int j = 0; j < cols; j++)
+            for (size_t j = 0; j < cols; j++)
             {
                 temp.at()[i][j] = this->at()[i][j] * scalar;
             }
@@ -170,9 +173,9 @@ class Matrix
     Matrix<T> Transpose() const
     {
         Matrix<T> res(this->getCols(), this->getRow());
-        for (int i = 0; i < rows; i++)
+        for (size_t i = 0; i < rows; i++)
         {
-            for (int j = 0; j < cols; j++)
+            for (size_t j = 0; j < cols; j++)
             {
                 res.matrix[j][i] = this->matrix[i][j];
             }
@@ -194,7 +197,7 @@ class Matrix
         {
             T d = 0;
             int sign = 1;
-            for (int i = 0; i < cols; i++)
+            for (size_t i = 0; i < cols; i++)
             {
                 d += sign * this->matrix[0][i] * this->Minor(0, i, *this);
                 sign *= -1;
@@ -203,15 +206,18 @@ class Matrix
         }
     }
 
-    T Minor(int i, int j, const Matrix<T> &mat) const
+    T Minor(size_t i, size_t j, const Matrix<T> &mat) const
     {
-        assert(mat.getRow() == mat.getCols() && i < mat.getRow() && j < mat.getCols() && i >= 0 && j >= 0 && "the matrix must be square and its indexs not to be outside boundiaries and must be in rows and cols range");
+        //assert(mat.getRow() == mat.getCols() && i < mat.getRow() && j < mat.getCols() && i >= 0 && j >= 0 && "the matrix must be square and its indexs not to be outside boundiaries and must be in rows and cols range");
         Matrix<T> minormat(mat.getRow() - 1, mat.getCols() - 1);
-        int k = 0;
-        int g = 0;
-        for (int x = 0; x < mat.getRow(); x++)
+        if (minormat.getCols() == 0 && minormat.getRow() == 0){
+            throw std::out_of_range("Invalid Submatrix for Minor (0x0)!");
+        }
+        size_t k = 0;
+        size_t g = 0;
+        for (size_t x = 0; x < mat.getRow(); x++)
         {
-            for (int y = 0; y < mat.getCols(); y++)
+            for (size_t y = 0; y < mat.getCols(); y++)
             {
                 if (!(x == i || y == j))
                 {
@@ -284,11 +290,23 @@ class Matrix
         }
         Matrix<T> temp(this->rows,this->rows);
         temp = temp + (*this - (Identity(rows) * eigenval));
-        if (std::abs(temp.Determinant()) < static_cast<T>(1e-9)){
+        if constexpr (std::is_floating_point()){
+            if (isZero(temp.Determinant())){
+
             return true;
+            }
+            else{
+                return false;
+            }
         }
+        
         else{
-            return false;
+            if (temp.Determinant == T{0}){
+                return true;
+            }
+            else{
+                return false;
+            }
         }
         
     }
@@ -296,15 +314,20 @@ class Matrix
         for(int i = 0; i < this->rows; i++){
             for(int j = 0; j < this->cols; j++){
                 if constexpr(std::floating_point<T>){
-
                     if (!isZero(this->at()[i][j])){
                         return false;
                     }
                 }
+                else
+                {
+                    if (this->at()[i][j] != T{0}){
+                        return false;
+                    }
+
+                }
                 }
             }
         return true;
-        
     }
 
     bool isEigenVec(const Matrix<T>& vectoreigen ,T eigenval) const{
