@@ -13,9 +13,6 @@ const int WIDTH = 1600;
 
 const int HEIGHT = 900;
 
-
-
-
 enum class MatrixErrors{
     DIMENSTION_ERROR = 0,
     MULTIPLICATION_DIMENSTIONS = 1,
@@ -24,24 +21,26 @@ enum class MatrixErrors{
 };
 
 
+constexpr size_t ToIndex(MatrixErrors err){
+    return static_cast<size_t>(err);
+}
+#include "StatusMessage.h"
 
 static void glfw_error_callback(int error, const char *desc)
 {
     fprintf(stderr, "GLFW Error %d: %s\n", error, desc);
 }
 
-constexpr size_t ToIndex(MatrixErrors err){
-    return static_cast<size_t>(err);
-}
 
 int main()
 {
-    static std::bitset<static_cast<size_t>(MatrixErrors::COUNT)> flags;
+    StatusMessage status;
+    /*
     auto setOnlyError = [&](MatrixErrors err) {
         flags.reset();
         flags.set(ToIndex(err));
     };
-
+    */
     glfwSetErrorCallback(glfw_error_callback);
     if (!glfwInit())
     {
@@ -142,7 +141,9 @@ int main()
                 colRes = matRes.getCols();
             }
             catch(const std::exception& e){
-                setOnlyError(MatrixErrors::SINGULAR);
+                status.setStatus(e.what());
+                status.setError(MatrixErrors::SINGULAR,e.what());
+                // setOnlyError(MatrixErrors::SINGULAR);
             }
         }
         ImGui::Text("det(A) = %lf",detA);
@@ -209,7 +210,9 @@ int main()
             
             }
             catch(const std::exception& e){
-                setOnlyError(MatrixErrors::SINGULAR);
+                // setOnlyError(MatrixErrors::SINGULAR);
+                status.setStatus(e.what());
+                status.setError(MatrixErrors::SINGULAR,e.what());
             }
         }
         ImGui::Text("det(B) = %lf",detB);
@@ -241,9 +244,11 @@ int main()
                 colRes = col;
             }
             catch(const std::exception& e){
-                setOnlyError(MatrixErrors::DIMENSTION_ERROR);
+                // setOnlyError(MatrixErrors::DIMENSTION_ERROR);
+                status.setStatus(e.what());
+                status.setError(MatrixErrors::DIMENSTION_ERROR,e.what());
             }
-                       
+            
         }
         ImGui::SameLine();
         if (ImGui::Button("A*B")){
@@ -254,7 +259,9 @@ int main()
                 colRes = matB.getCols();
             }
             catch(const std::exception& e){
-                setOnlyError(MatrixErrors::MULTIPLICATION_DIMENSTIONS);
+                // setOnlyError(MatrixErrors::MULTIPLICATION_DIMENSTIONS);
+                status.setStatus(e.what());
+                status.setError(MatrixErrors::MULTIPLICATION_DIMENSTIONS,e.what());
             }
         }
         ImGui::SameLine();
@@ -265,13 +272,13 @@ int main()
                 colRes = col;
             }
             catch(const std::exception& e){
-                setOnlyError(MatrixErrors::DIMENSTION_ERROR);
+                // setOnlyError(MatrixErrors::DIMENSTION_ERROR);
+                status.setStatus(e.what());
+                status.setError(MatrixErrors::DIMENSTION_ERROR,e.what());
+
             }
         }
-        if (flags.test(0)) ImGui::TextColored(red_error_flag_color,"Error : Size Mismatch!");
-        if (flags.test(1)) ImGui::TextColored(red_error_flag_color,"Error : Bad Product Size!");
-        if (flags.test(2)) ImGui::TextColored(red_error_flag_color,"Error : Matrix is Singular");
-        
+        status.Draw();
         std::string tableIDRes = "MatRes_" + std::to_string(rowRes) + "x" + std::to_string(colRes);
         if (ImGui::BeginTable(tableIDRes.c_str(), colRes,ImGuiTableFlags_SizingFixedFit))
         {
