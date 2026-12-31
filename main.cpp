@@ -31,6 +31,17 @@ static void glfw_error_callback(int error, const char *desc)
     fprintf(stderr, "GLFW Error %d: %s\n", error, desc);
 }
 
+static inline void TextCentered(const char* text) {
+    float availWidth = ImGui::GetContentRegionAvail().x;
+    float textWidth  = ImGui::CalcTextSize(text).x;
+
+    // Only indent if the text actually fits inside the available space
+    if (textWidth < availWidth) {
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + (availWidth - textWidth) * 0.5f);
+    }
+    ImGui::TextUnformatted(text);
+}
+
 
 int main()
 {
@@ -63,10 +74,16 @@ int main()
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui::StyleColorsClassic();
-    ImFont *font = io.Fonts->AddFontFromFileTTF("imgui/misc/fonts/ProggyClean.ttf", 15.0f);
     
+    ImFont *font = io.Fonts->AddFontFromFileTTF("imgui/misc/fonts/Roboto-Medium.ttf", 15.0f);
+    
+    ImFont *boldfont = io.Fonts->AddFontFromFileTTF("fontstest/Roboto-Bold.ttf",15.0f);
     if (font == nullptr)
     {
+        std::cerr << "failed to load ttf font ,back to the default";
+        io.Fonts->AddFontDefault();
+    }
+    if (boldfont == nullptr){
         std::cerr << "failed to load ttf font ,back to the default";
         io.Fonts->AddFontDefault();
     }
@@ -95,20 +112,26 @@ int main()
         ImGui::NewFrame();
         ImGui::SetNextWindowPos(ImVec2(0, 0));
         ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
-        ImGui::Begin("Matrix Calculator", &showCloseButton, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove);
-        /*
-        menu bar
+        ImGui::Begin("Matrix Calculator", &showCloseButton, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_MenuBar);
+        // Menu Bar (file,About etc)
         if (ImGui::BeginMenuBar()){
             if (ImGui::BeginMenu("File")){
-                ImGui::MenuItem("New",NULL);
+                
                 ImGui::EndMenu();
                 }
-                
+            if (ImGui::BeginMenu("About")){
+                ImGui::BeginChild("AboutID",ImVec2{640,480},ImGuiChildFlags_Borders, ImGuiWindowFlags_NoCollapse);
+                    ImGui::PushFont(boldfont);
+                    TextCentered("Matrix Calculator 1.0v");
+                    ImGui::PopFont();
+                ImGui::EndChild();
+                ImGui::EndMenu();
+            }
                 ImGui::EndMenuBar();
         }
-        */
        //Mat A
        ImGui::SeparatorText("MatA");
+       //buttons related to MatA
        if (ImGui::Button("2x2A"))
        {
             Row = 2;
@@ -141,11 +164,11 @@ int main()
                 colRes = matRes.getCols();
             }
             catch(const std::exception& e){
-                status.setStatus(e.what());
                 status.setError(MatrixErrors::SINGULAR,e.what());
                 // setOnlyError(MatrixErrors::SINGULAR);
             }
         }
+        //Determinant Indicator
         ImGui::Text("det(A) = %lf",detA);
         
         std::string tableID = "MatA_" + std::to_string(Row) + "x" + std::to_string(col);
@@ -178,6 +201,7 @@ int main()
         //repeat the same process
         ImGui::SeparatorText("MatB");
         //Buttons for Sizing matrix
+        //Buttons related to MatB
         if (ImGui::Button("2x2B"))
         {
             rowb = 2;
@@ -211,10 +235,10 @@ int main()
             }
             catch(const std::exception& e){
                 // setOnlyError(MatrixErrors::SINGULAR);
-                status.setStatus(e.what());
                 status.setError(MatrixErrors::SINGULAR,e.what());
             }
         }
+        //Determinant Indicator
         ImGui::Text("det(B) = %lf",detB);
         // Replace your table block with this
         std::string tableIDB = "MatB_" + std::to_string(rowb) + "x" + std::to_string(colb);
@@ -245,7 +269,6 @@ int main()
             }
             catch(const std::exception& e){
                 // setOnlyError(MatrixErrors::DIMENSTION_ERROR);
-                status.setStatus(e.what());
                 status.setError(MatrixErrors::DIMENSTION_ERROR,e.what());
             }
             
@@ -260,7 +283,6 @@ int main()
             }
             catch(const std::exception& e){
                 // setOnlyError(MatrixErrors::MULTIPLICATION_DIMENSTIONS);
-                status.setStatus(e.what());
                 status.setError(MatrixErrors::MULTIPLICATION_DIMENSTIONS,e.what());
             }
         }
@@ -273,7 +295,6 @@ int main()
             }
             catch(const std::exception& e){
                 // setOnlyError(MatrixErrors::DIMENSTION_ERROR);
-                status.setStatus(e.what());
                 status.setError(MatrixErrors::DIMENSTION_ERROR,e.what());
 
             }
