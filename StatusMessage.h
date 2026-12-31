@@ -10,11 +10,11 @@ class StatusMessage{
         inline static constexpr ImVec4 normal_color = {0.2f, 0.9f, 0.2f, 1.0f};
 
     public:
-        void setStatus(std::string msg,float duration = 5.0f){
+        /*void setStatus(std::string msg,float duration = 5.0f){
             flags.reset();
             this->msg = std::move(msg);
             remaining = duration;
-        }
+        }*/
         void setError (MatrixErrors err, std::string text, float duration = 5.0f){
             flags.reset();
             flags.set(ToIndex(err));
